@@ -31,10 +31,13 @@
 #                                Default: .
 # Those configurations are useful mostly in case of standalone testing/running Airflow in test/try-out mode
 #
-# _AIRFLOW_WWW_USER_USERNAME   - Username for the administrator account (if requested).
-#                                Default: airflow
-# _AIRFLOW_WWW_USER_PASSWORD   - Password for the administrator account (if requested).
-#                                Default: airflow
+---
+
+_AIRFLOW_WWW_USER_USERNAME: "{{ env_var('AIRFLOW_USER') }}"    # - Username for the administrator account (if requested).
+#                                                                  Default: airflow
+_AIRFLOW_WWW_USER_PASSWORD: "{{ env_var('AIRFLOW_PASSWORD') }}"  # - Password for the administrator account (if requested).
+
+#                                                                  Default: airflow
 # _PIP_ADDITIONAL_REQUIREMENTS - Additional PIP requirements to add when starting all containers.
 #                                Use this option ONLY for quick checks. Installing requirements at container
 #                                startup is done EVERY TIME the service is started.
@@ -43,7 +46,7 @@
 #                                Default: ''
 #
 # Feel free to modify this file to suit your needs.
----
+
 x-airflow-common:
   &airflow-common
   # In order to add custom dependencies or upgrade provider distributions you can use your extended image.

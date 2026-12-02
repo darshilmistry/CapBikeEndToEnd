@@ -3,6 +3,7 @@ from airflow.operators.python import PythonOperator
 from datetime import datetime
 from PythonHelpers.Intake import make_bronze
 from PythonHelpers.Init import init_sql
+from PythonHelpers.SeekData import make_raw
 # from PythonHelpers.SQLRunner import Runner
 from airflow.operators.bash import BashOperator
 from airflow.providers.docker.operators.docker import DockerOperator
@@ -23,18 +24,24 @@ with DAG(
         python_callable = init_sql
     )
 
-    extraction = PythonOperator(
-        task_id="extract_data",
-        python_callable = make_bronze,
+    seekndetect = PythonOperator(
+        task_id = "seek_data",
+        python_callable = make_raw,
         op_kwargs={"year": "{{ logical_date.year }}", "month": "{{ logical_date.month }}"},
     )
 
-    docker_dbt = BashOperator(
-        task_id="dbt_run",
-        bash_command=(
-            "/opt/airflow/dbt_venv/bin/dbt run --project-dir /opt/airflow/dbt/cp_bikeshare --target container"
-        ),
+    updateninsert = PythonOperator(
+        task_id="extract_data",
+        python_callable = make_bronze
     )
 
-    initiator >> extraction >> docker_dbt
+    docker_dbt = BashOperator(
+    task_id="dbt_run",
+    bash_command=(
+        "/opt/airflow/dbt_venv/bin/dbt run --project-dir /opt/airflow/dbt/cp_bikeshare --target container "
+        "{% if ti.xcom_pull(task_ids='seek_data')['schema'] == 'v1' %}--exclude DIM_STATIONS{% endif %}"
+    ),
+)
+
+    initiator >> seekndetect >> updateninsert >> docker_dbt
 

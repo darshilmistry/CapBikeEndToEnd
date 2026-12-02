@@ -1,6 +1,6 @@
 snapshots:
   - name: fct_trips_snapshot
-    relation: ref('fct_trips')
+    relation: ref('FCT_TRIPS')
     config:
       schema: snapshots
       unique_key: ride_id

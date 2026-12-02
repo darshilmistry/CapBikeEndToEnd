@@ -61,5 +61,5 @@ models:
           - accepted_values:
               values: ['member', 'casual']
 
-  - name: quarantine
+  - name: QUARANTINE
     description: "Rows failing validation, retained for review and repair."

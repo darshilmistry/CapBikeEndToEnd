@@ -3,3 +3,4 @@ pandas
 requests
 sqlalchemy
 psycopg2
+PythonHelpers
